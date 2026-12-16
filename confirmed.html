@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Email confirmed | CaterHub</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header>Cater<span>Hub</span></header>
+<main>
+<div class="card">
+<h1>Your email is confirmed</h1>
+<p>Thank you. Your CaterHub account is ready.</p>
+<p>Open the CaterHub app on your phone and sign in with your email and password. You can close this page.</p>
+</div>
+</main>
+<script>
+// Remove sign-in details Supabase may add to the address bar
+if (location.hash || location.search) history.replaceState(null, '', location.pathname);
+</script>
+</body></html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Reset password | CaterHub</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<header>Cater<span>Hub</span></header>
+<main>
+<div class="card">
+<h1>Choose a new password</h1>
+<p id="wait">Checking your reset link...</p>
+<div id="form" hidden>
+  <label for="p1">New password</label>
+  <input id="p1" type="password" autocomplete="new-password" minlength="8">
+  <label for="p2">Repeat new password</label>
+  <input id="p2" type="password" autocomplete="new-password" minlength="8">
+  <button id="save">Save new password</button>
+</div>
+<p id="msg" class="msg" role="status"></p>
+</div>
+<p class="mute">Use at least 8 characters. After saving, return to the CaterHub app and sign in.</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* 1. PASTE YOUR TWO VALUES HERE (the same ones as in your .env file).
+      The publishable key is meant to be public. Never use a secret key. */
+const SUPABASE_URL = 'https://fnwhwzsqsowbjejnebzg.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_lTbF8MIQcnVSKBZiI6Om1g_av7jvNtg';
+
+const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (id) => document.getElementById(id);
+const say = (t, cls) => { $('msg').textContent = t; $('msg').className = 'msg ' + (cls || ''); };
+let ready = false;
+
+client.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY') {
+    ready = true;
+    $('wait').hidden = true;
+    $('form').hidden = false;
+    history.replaceState(null, '', location.pathname);
+  }
+});
+
+setTimeout(() => {
+  if (!ready) {
+    $('wait').hidden = true;
+    say('This link has expired or was already used. Open the app, tap "Forgot password?" and request a new email.', 'err');
+  }
+}, 4000);
+
+$('save').addEventListener('click', async () => {
+  const a = $('p1').value, b = $('p2').value;
+  if (a.length < 8) return say('Use at least 8 characters.', 'err');
+  if (a !== b) return say('The two passwords do not match.', 'err');
+  $('save').disabled = true;
+  const { error } = await client.auth.updateUser({ password: a });
+  if (error) { $('save').disabled = false; return say(error.message, 'err'); }
+  $('form').hidden = true;
+  say('Password changed. Open the CaterHub app and sign in with your new password.', 'ok');
+  await client.auth.signOut();
+});
+</script>
+</body></html>
